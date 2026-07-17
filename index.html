@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentor Match — Science & Engineering Tutoring</title>
+  <meta name="description" content="Student-led tutoring for science and engineering modules in Botswana." />
+  <meta name="author" content="Mentor Match" />
+  <meta property="og:title" content="Mentor Match" />
+  <meta property="og:description" content="Science and Engineering tutoring in Botswana" />
+  <meta property="og:image" content="./images/MentorMatch.png" />
+  <link rel="icon" type="image/png" href="./images/MentorMatch.png" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+    :root {
+      --blue: #1b5fa8;
+      --blue-deep: #123f70;
+      --green: #22c55e;
+      --green-deep: #15803d;
+      --ink: #14202b;
+      --ink-soft: #445062;
+      --paper: #f5f7fa;
+      --paper-dim: #ebeff3;
+      --line: #d6dce4;
+      --white: #ffffff;
+      --radius: 18px;
+      --shadow: 0 18px 40px rgba(20, 32, 43, 0.12);
+      --grid-line: rgba(27, 95, 168, 0.08);
+      color-scheme: light;
+    }
+
+    body[data-theme="dark"] {
+      --blue: #3b82f6;
+      --blue-deep: #60a5fa;
+      --green: #34d399;
+      --green-deep: #86efac;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --paper: #0f172a;
+      --paper-dim: #111c33;
+      --line: rgba(148, 163, 184, 0.24);
+      --white: #1e293b;
+      --shadow: 0 18px 40px rgba(2, 8, 23, 0.45);
+      --grid-line: rgba(148, 163, 184, 0.12);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    section { position: relative; padding: 88px 0; } 
+    .section-alt { background: var(--paper-dim); }
+    .section-surface { background: var(--white); }
+    .section-dark { background: linear-gradient(135deg, #0f172a 0%, #111c33 100%); color: #f8fafc; }
+    .section-dark .section-intro, .section-dark .eyebrow { color: rgba(248,250,252,0.78); }
+    .section-dark .section-title { color: #f8fafc; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 26px; height: 2px; background: var(--green); border-radius: 999px;
+    }
+    .section-title {
+      font-size: clamp(24px, 3.7vw, 34px);
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .section-intro {
+      max-width: 660px;
+      margin-bottom: 36px;
+      color: var(--ink-soft);
+      font-size: 1rem;
+    }
+
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .blob {
+      position: absolute; border-radius: 999px; filter: blur(40px); opacity: 0.22; pointer-events: none;
+      animation: drift 10s ease-in-out infinite alternate;
+    }
+    .blob.blue { background: var(--blue); left: -60px; top: 10%; width: 220px; height: 220px; }
+    .blob.green { background: var(--green); right: -40px; bottom: 10%; width: 280px; height: 280px; }
+    @keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(20px, -20px, 0) scale(1.06); } }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(18px);
+      background: rgba(245, 247, 250, 0.78);
+      border-bottom: 1px solid rgba(214, 220, 228, 0.7);
+    }
+    body[data-theme="dark"] header {
+      background: rgba(15, 23, 42, 0.82);
+      border-bottom-color: rgba(148,163,184,0.24);
+    }
+    .nav {
+      max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand-logo { height: 40px; width: auto; display: block; }
+    .brand-mark {
+      height: 40px; width: 40px; border-radius: 12px;
+      display: grid; place-items: center; color: white;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      box-shadow: 0 10px 24px rgba(27,95,168,0.3);
+    }
+    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-links a {
+      padding: 9px 12px; border-radius: 999px; color: var(--ink-soft); font-weight: 600; font-size: 0.95rem; transition: all 0.25s ease;
+    }
+    .nav-links a:hover, .nav-links a.active { background: rgba(27,95,168,0.12); color: var(--blue); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .theme-toggle {
+      width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink);
+      display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .theme-toggle:hover { transform: translateY(-2px); }
+
+    .hamburger {
+      display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%;
+      background: var(--white); color: var(--ink); cursor: pointer; box-shadow: var(--shadow);
+      align-items: center; justify-content: center;
+    }
+    .hamburger span { display: block; width: 18px; height: 2px; background: currentColor; position: relative; }
+    .hamburger span::before, .hamburger span::after { content: ""; position: absolute; left: 0; width: 18px; height: 2px; background: currentColor; transition: transform 0.2s ease; }
+    .hamburger span::before { top: -6px; }
+    .hamburger span::after { top: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+      font-weight: 700; font-size: 0.95rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      position: relative; overflow: hidden;
+      isolation: isolate;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 30px rgba(27,95,168,0.2); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--blue-deep)); color: white; }
+    .btn-secondary { background: linear-gradient(135deg, var(--green), var(--green-deep)); color: white; }
+    .btn-outline { background: transparent; border-color: var(--line); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .ripple { position: absolute; border-radius: 999px; width: 10px; height: 10px; background: rgba(255,255,255,0.45); transform: scale(0); animation: ripple 0.6s linear; pointer-events: none; }
+    @keyframes ripple { to { transform: scale(30); opacity: 0; } }
+
+    .hero { padding: 70px 0 60px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 34px; align-items: center; }
+    .hero-copy .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px; background: rgba(34,197,94,0.15); color: var(--green-deep);
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 18px;
+    }
+    .hero-title { font-size: clamp(32px, 5vw, 56px); line-height: 1.02; margin-bottom: 16px; }
+    .hero-title .accent { color: var(--blue); }
+    .hero-sub { font-size: 1.06rem; color: var(--ink-soft); max-width: 580px; margin-bottom: 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 560px; }
+    .hero-point {
+      display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .hero-point .icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: rgba(27,95,168,0.12); color: var(--blue); }
+    .hero-point strong { display: block; font-size: 0.95rem; }
+    .hero-point span { color: var(--ink-soft); font-size: 0.9rem; }
+
+    .hero-media {
+      position: relative; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+    }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; transition: transform 0.6s ease; }
+    .hero-media:hover img { transform: scale(1.05); }
+    .hero-badge {
+      position: absolute; padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,0.9); color: var(--ink);
+      font-size: 0.9rem; font-weight: 700; backdrop-filter: blur(16px); box-shadow: 0 10px 24px rgba(15,23,42,0.14); animation: float 4s ease-in-out infinite;
+    }
+    .hero-badge.top { top: 20px; left: 20px; }
+    .hero-badge.bottom { bottom: 20px; right: 20px; animation-delay: 1.2s; }
+    .hero-badge.small { top: 110px; right: 20px; animation-delay: 0.6s; }
+    @keyframes float { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-8px);} }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 34px;
+    }
+    .stat-card {
+      background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); text-align: center;
+    }
+    .stat-value { font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+    .stat-label { color: var(--ink-soft); font-size: 0.92rem; }
+
+    .card-grid { display: grid; gap: 18px; }
+    .card-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-card, .step-card, .subject-card, .session-card, .testimonial-card, .mentor-card, .gallery-card {
+      background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .feature-card:hover, .step-card:hover, .subject-card:hover, .session-card:hover, .testimonial-card:hover, .mentor-card:hover, .gallery-card:hover {
+      transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 48px rgba(27,95,168,0.16); border-color: var(--blue);
+    }
+    .step-card img, .subject-card img, .session-card img, .testimonial-card img, .mentor-card img { border-radius: 16px; margin-bottom: 16px; height: 220px; width: 100%; object-fit: cover; }
+    .step-card .step-number {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: white; margin-bottom: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+    }
+    .card-title { font-size: 1.1rem; margin-bottom: 8px; }
+    .card-copy { color: var(--ink-soft); font-size: 0.95rem; }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .price-card { position: relative; padding: 28px; overflow: hidden; }
+    .price-card.popular { border: 2px solid rgba(34,197,94,0.35); transform: translateY(-8px); }
+    .price-card .tag {
+      position: absolute; top: 18px; right: 18px; background: rgba(34,197,94,0.16); color: var(--green-deep); font-size: 0.8rem; font-weight: 700; padding: 7px 10px; border-radius: 999px;
+    }
+    .price-duration { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
+    .price-amount { font-size: 2.4rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+    .price-amount span { font-size: 1rem; color: var(--ink-soft); }
+    .price-card .btn { margin-top: 20px; width: 100%; }
+    .payment-box {
+      margin-top: 24px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(135deg, rgba(27,95,168,0.06), rgba(34,197,94,0.08));
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    }
+    .fnb-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); font-weight: 700; color: var(--ink);
+    }
+    .fnb-pill .fnb-mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, var(--blue), var(--green)); color: white; font-size: 0.85rem; }
+
+    .subject-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .subject-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .subject-list li:last-child { border-bottom: none; }
+    .subject-badge { padding: 4px 8px; border-radius: 999px; background: rgba(27,95,168,0.12); color: var(--blue); font-size: 0.78rem; font-weight: 700; flex-shrink: 0; }
+
+    .session-card ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 14px; color: var(--ink-soft); }
+    .session-card li { display: flex; align-items: center; gap: 8px; }
+    .session-card li::before { content: "✓"; color: var(--green); font-weight: 700; }
+
+    .testimonial-card .stars { color: #f59e0b; margin-bottom: 12px; letter-spacing: 0.16em; }
+    .testimonial-card blockquote { font-size: 1.02rem; color: var(--ink); margin-bottom: 16px; }
+    .testimonial-meta { color: var(--ink-soft); font-size: 0.92rem; }
+
+    .mentor-card { text-align: center; }
+    .mentor-card img { height: 240px; object-fit: cover; }
+    .mentor-role { color: var(--blue); font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+    .mentor-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .mentor-skills span { padding: 6px 10px; border-radius: 999px; background: rgba(34,197,94,0.12); color: var(--green-deep); font-size: 0.82rem; font-weight: 700; }
+
+    .gallery-track {
+      display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-behavior: smooth;
+      scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+      animation: scrollGallery 24s linear infinite;
+    }
+    .gallery-track:hover { animation-play-state: paused; }
+    .gallery-card { min-width: 260px; flex: 0 0 260px; }
+    .gallery-card img { height: 180px; object-fit: cover; border-radius: 14px; margin-bottom: 12px; }
+    @keyframes scrollGallery { 0% { transform: translateX(0);} 100% { transform: translateX(-50%);} }
+
+    .final-cta {
+      border-radius: 28px; padding: 42px 26px; text-align: center; background: linear-gradient(135deg, rgba(27,95,168,0.95), rgba(18,63,112,0.98));
+      box-shadow: 0 24px 54px rgba(18,63,112,0.22); overflow: hidden; position: relative;
+    }
+    .final-cta::before, .final-cta::after { content: ""; position: absolute; border-radius: 999px; filter: blur(20px); opacity: 0.3; }
+    .final-cta::before { width: 180px; height: 180px; background: var(--green); top: -40px; left: -20px; }
+    .final-cta::after { width: 220px; height: 220px; background: var(--blue); bottom: -50px; right: -40px; }
+    .final-cta > * { position: relative; z-index: 1; }
+    .final-cta .btn { margin: 8px; }
+
+    footer { padding: 42px 0 32px; border-top: 1px solid var(--line); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; color: var(--ink-soft); font-size: 0.94rem; }
+    .footer-links a { display: inline-flex; align-items: center; gap: 6px; }
+
+    .floating-wa {
+      position: fixed; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--green), var(--green-deep)); color: white; box-shadow: 0 16px 32px rgba(34,197,94,0.28); z-index: 90;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .floating-wa:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 20px 40px rgba(34,197,94,0.35); }
+
+    .cursor-glow { position: fixed; width: 26px; height: 26px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(59,130,246,0.55), rgba(59,130,246,0)); transform: translate(-50%, -50%); z-index: 120; mix-blend-mode: screen; transition: opacity 0.2s ease; }
+    .cursor-dot { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; background: var(--blue); transform: translate(-50%, -50%); z-index: 121; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .reveal.from-left { transform: translateX(-28px); }
+    .reveal.from-right { transform: translateX(28px); }
+    .reveal.scale-in { transform: scale(0.94); }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .card-grid.cols-3, .card-grid.cols-2, .pricing-grid, .stats-grid { grid-template-columns: 1fr 1fr; }
+      .hamburger { display: flex; }
+      .nav-links {
+        display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 2px;
+        background: var(--white); border-bottom: 1px solid var(--line); padding: 10px 20px 16px; box-shadow: var(--shadow);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { width: 100%; }
+    }
+    @media (max-width: 680px) {
+      .hero-points, .stats-grid, .pricing-grid, .card-grid.cols-3, .card-grid.cols-2 { grid-template-columns: 1fr; }
+      .nav { padding: 12px 16px; }
+      .nav-actions .btn { display: none; }
+      .hero { padding-top: 50px; }
+      .hero-badge { font-size: 0.8rem; padding: 8px 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+      .cursor-glow, .cursor-dot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top">
+        <img src="./images/MentorMatch.png" alt="Mentor Match logo" class="brand-logo" />
+        <span>Mentor Match</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how" data-nav-link>How it Works</a>
+        <a href="#pricing" data-nav-link>Pricing</a>
+        <a href="#subjects" data-nav-link>Subjects</a>
+        <a href="#testimonials" data-nav-link>Testimonials</a>
+        <a href="#gallery" data-nav-link>Gallery</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="hamburger" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false"><span></span></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">☀</button>
+        <a class="btn btn-primary" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Book a Session</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="blob blue"></div>
+      <div class="blob green"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal from-left">
+          <div class="hero-pill">✓ Accepting New Mentors!</div>
+          <h1 class="hero-title">Get matched with a <span class="accent">mentor</span> who understands your course.</h1>
+          <p class="hero-sub">Mentor Match connects students with verified peer tutors for engineering, mathematics, physics and programming — online or face-to-face.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Request a Tutor</a>
+            <a class="btn btn-outline" href="#pricing">See Pricing</a>
+          </div>
+          <div class="hero-points">
+            <div class="hero-point">
+              <div class="icon">✦</div>
+              <div>
+                <strong>15+ mentors</strong>
+                <span>ready to help</span>
+              </div>
+            </div>
+            <div class="hero-point">
+              <div class="icon">⏱</div>
+              <div>
+                <strong>Fast matching</strong>
+                <span>within days</span>
+              </div>
+            </div>
+            <div class="hero-point">
+              <div class="icon">📍</div>
+              <div>
+                <strong>Online & physical</strong>
+                <span>flexible sessions</span>
+              </div>
+            </div>
+            <div class="hero-point">
+              <div class="icon">⭐</div>
+              <div>
+                <strong>4.9 average</strong>
+                <span>student rating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-media reveal scale-in">
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80" alt="Students studying together in a university setting" loading="eager" />
+          <div class="hero-badge top">✓ 200+ sessions</div>
+          <div class="hero-badge small">✓ Verified mentors</div>
+          <div class="hero-badge bottom">✓ Online & physical</div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="stats-grid">
+          <div class="stat-card reveal">
+            <div class="stat-value" data-count="15">0</div>
+            <div class="stat-label">Verified mentors</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value" data-count="250">0</div>
+            <div class="stat-label">Students helped</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value" data-count="500">0</div>
+            <div class="stat-label">Hours tutored</div>
+          </div>
+          <div class="stat-card reveal">
+            <div class="stat-value" data-count="49">0</div>
+            <div class="stat-label">Average rating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section-surface">
+      <div class="wrap">
+        <div class="eyebrow">Process</div>
+        <h2 class="section-title">How Mentor Match Works</h2>
+        <p class="section-intro">Three simple steps from request to your first session — designed for busy students and fast-moving semesters.</p>
+        <div class="card-grid cols-3">
+          <article class="step-card reveal">
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80" alt="Student filling out a request form" loading="lazy" />
+            <div class="step-number">1</div>
+            <h3 class="card-title">Request</h3>
+            <p class="card-copy">Submit a short form with your module, topic, preferred day and time.</p>
+          </article>
+          <article class="step-card reveal">
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="Mentor guiding a student through a session" loading="lazy" />
+            <div class="step-number">2</div>
+            <h3 class="card-title">Match</h3>
+            <p class="card-copy">We confirm mentor availability and match you with someone who fits your module.</p>
+          </article>
+          <article class="step-card reveal">
+            <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80" alt="Successful tutoring session with laptops and notes" loading="lazy" />
+            <div class="step-number">3</div>
+            <h3 class="card-title">Learn</h3>
+            <p class="card-copy">Complete payment, get your session details, and start learning with confidence.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section-alt">
+      <div class="wrap">
+        <div class="eyebrow">Rates</div>
+        <h2 class="section-title">Transparent Session Pricing</h2>
+        <p class="section-intro">Pick the format that fits your study plan. Every session includes focused support and clear outcomes.</p>
+        <div class="pricing-grid">
+          <article class="price-card feature-card reveal">
+            <div class="price-duration">30 Minutes</div>
+            <div class="price-amount">P40 <span>/session</span></div>
+            <p class="card-copy">Perfect for quick revision, formula checks or urgent questions.</p>
+            <a class="btn btn-outline" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Book Now</a>
+          </article>
+          <article class="price-card feature-card popular reveal">
+            <div class="tag">Most Popular</div>
+            <div class="price-duration">1 Hour</div>
+            <div class="price-amount">P70 <span>/session</span></div>
+            <p class="card-copy">Best for topic coverage, problem solving and exam preparation.</p>
+            <a class="btn btn-primary" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Book Now</a>
+          </article>
+          <article class="price-card feature-card reveal">
+            <div class="price-duration">1 Hour 30 Minutes</div>
+            <div class="price-amount">P100 <span>/session</span></div>
+            <p class="card-copy">Ideal for deeper practice, detailed walkthroughs and longer revision blocks.</p>
+            <a class="btn btn-outline" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Book Now</a>
+          </article>
+        </div>
+        <div class="payment-box reveal">
+          <div class="fnb-pill"><span class="fnb-mark">FNB</span> Pay2Cell</div>
+          <div class="fnb-pill"><span class="fnb-mark">FNB</span> eWallet</div>
+          <div>Payment is accepted via FNB-supported channels to <strong>+267 74 490 268</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="subjects" class="section-surface">
+      <div class="wrap">
+        <div class="eyebrow">Coverage</div>
+        <h2 class="section-title">Supported Modules</h2>
+        <p class="section-intro">We focus on courses that matter most to engineering and science students at university level.</p>
+        <div class="card-grid cols-2">
+          <article class="subject-card reveal">
+            <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=900&q=80" alt="Engineering lab with equipment" loading="lazy" />
+            <h3 class="card-title">Engineering</h3>
+            <ul class="subject-list">
+              <li><span class="subject-badge">EEEN</span> Electrical Engineering</li>
+              <li><span class="subject-badge">MEEN</span> Mechanical Engineering</li>
+              <li><span class="subject-badge">MTEN</span> Mechatronics</li>
+              <li><span class="subject-badge">CVEN</span> Civil Engineering</li>
+            </ul>
+          </article>
+          <article class="subject-card reveal">
+            <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80" alt="Programming and coding on laptops" loading="lazy" />
+            <h3 class="card-title">Science & Technical</h3>
+            <ul class="subject-list">
+              <li><span class="subject-badge">MATH</span> Mathematics</li>
+              <li><span class="subject-badge">PHYS</span> Physics</li>
+              <li><span class="subject-badge">PROG</span> Programming</li>
+              <li><span class="subject-badge">CHEM</span> Chemistry</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sessions" class="section-alt">
+      <div class="wrap">
+        <div class="eyebrow">Formats</div>
+        <h2 class="section-title">Choose Your Session Type</h2>
+        <p class="section-intro">Whether you prefer a digital lesson or an in-person meetup, the support is structured and straightforward.</p>
+        <div class="card-grid cols-2">
+          <article class="session-card reveal">
+            <img src="https://images.unsplash.com/photo-1516321165247-4aa89a48be28?auto=format&fit=crop&w=900&q=80" alt="Online tutoring session on a laptop" loading="lazy" />
+            <h3 class="card-title">Online Sessions</h3>
+            <ul>
+              <li>Google Meet or Zoom</li>
+              <li>Shared notes and problem solving</li>
+              <li>Ideal for quick revision</li>
+            </ul>
+          </article>
+          <article class="session-card reveal">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80" alt="Face-to-face tutoring at campus" loading="lazy" />
+            <h3 class="card-title">Face-to-Face Sessions</h3>
+            <ul>
+              <li>Meet at an agreed campus location</li>
+              <li>Great for lab and coursework support</li>
+              <li>Personalised, one-on-one attention</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section-surface">
+      <div class="wrap">
+        <div class="eyebrow">Social Proof</div>
+        <h2 class="section-title">What Students Say</h2>
+        <p class="section-intro">Real feedback from students who needed help, found it fast, and stayed confident through exams.</p>
+        <div class="card-grid cols-3">
+          <article class="testimonial-card reveal">
+            <div class="stars">★★★★★</div>
+            <blockquote>“I got an A in Signals after just three sessions.”</blockquote>
+            <div class="testimonial-meta">Electrical Engineering • Year 3</div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars">★★★★★</div>
+            <blockquote>“My mentor explained MATLAB better than my lecturer.”</blockquote>
+            <div class="testimonial-meta">Mechanical Engineering • Year 2</div>
+          </article>
+          <article class="testimonial-card reveal">
+            <div class="stars">★★★★★</div>
+            <blockquote>“Worth every pula. The sessions were clear, calm and practical.”</blockquote>
+            <div class="testimonial-meta">Year 2 Student • Programming</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section-surface">
+      <div class="wrap">
+        <div class="eyebrow">Gallery</div>
+        <h2 class="section-title">Campus Life & Learning Moments</h2>
+        <p class="section-intro">A quick glimpse of the spaces, study groups and support that make Mentor Match feel personal and active.</p>
+        <div class="gallery-track reveal">
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=900&q=80" alt="Engineering lab" loading="lazy" />
+            <h3 class="card-title">Engineering Labs</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80" alt="Programming session" loading="lazy" />
+            <h3 class="card-title">Programming</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80" alt="Mentoring session" loading="lazy" />
+            <h3 class="card-title">Mentoring</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=80" alt="Campus life" loading="lazy" />
+            <h3 class="card-title">Campus Life</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="Group study" loading="lazy" />
+            <h3 class="card-title">Group Study</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80" alt="Online sessions" loading="lazy" />
+            <h3 class="card-title">Online Sessions</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80" alt="University students collaborating" loading="lazy" />
+            <h3 class="card-title">Study Groups</h3>
+          </article>
+          <article class="gallery-card">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Focused laptop work" loading="lazy" />
+            <h3 class="card-title">Focused Learning</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Engineering Labs</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Programming</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Mentoring</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Campus Life</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Group Study</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Online Sessions</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Study Groups</h3>
+          </article>
+          <article class="gallery-card" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
+            <h3 class="card-title">Focused Learning</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-dark">
+      <div class="wrap">
+        <div class="final-cta reveal">
+          <h2 class="section-title" style="margin-bottom: 12px; color: white;">Ready to Study Smarter?</h2>
+          <p class="section-intro" style="margin: 0 auto 20px; color: rgba(248,250,252,0.82);">Book a session today and get structured support for the module you are struggling with.</p>
+          <div>
+            <a class="btn btn-primary" href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Request a Tutor</a>
+            <a class="btn btn-secondary" href="https://forms.gle/HFTgYAavxkJ9uTbA9" target="_blank" rel="noopener">Become a Mentor</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/26774490268" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="mailto:info@mentormatch.co.bw">Email</a>
+        <a href="https://forms.gle/qRZFrfh7gRbLnrpV6" target="_blank" rel="noopener">Google Form</a>
+        <a href="#">Terms</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-links" style="margin-top: 16px; font-size: 0.85rem;">
+        © <span id="year"></span> Mentor Match • Science & Engineering Tutoring
+      </div>
+    </div>
+  </footer>
+
+  <a class="floating-wa" href="https://wa.me/26774490268" target="_blank" rel="noopener" aria-label="Open WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.4-6.2c-.2-.1-1.2-.6-1.4-.7-.2-.1-.3-.1-.4.1-.1.1-.5.7-.7.8-.1.1-.3.2-.5.1-.7-.3-1.3-.6-1.8-1.1-.6-.6-1.1-1.3-1.5-2.1-.1-.2 0-.3.1-.4l.3-.3c.1-.1.1-.2.2-.3.1-.1.1-.2.2-.4.1-.2.1-.3 0-.4l-.5-1.2c-.1-.3-.2-.3-.4-.3h-.4c-.1 0-.3 0-.4.1-.1.1-.4.4-.5.8-.2.4-.2.9.1 1.3 0 .1.1.2.1.3 0 .1.1.2.2.3.2.2.5.4.8.6.7.4 1.3.8 1.8 1.3.5.5.9 1.1 1.2 1.7.1.2.2.4.2.6 0 .2 0 .3-.1.4-.2.2-.3.3-.7.4h-.1Z"/></svg>
+  </a>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const body = document.body;
+    const navToggle = document.getElementById('navToggle');
+    const navLinksMenu = document.querySelector('.nav-links');
+    navToggle.addEventListener('click', () => {
+      const isOpen = navLinksMenu.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+    navLinksMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navLinksMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('mentor-match-theme');
+    if (savedTheme) body.setAttribute('data-theme', savedTheme);
+    if (body.getAttribute('data-theme') === 'dark') themeToggle.textContent = '🌙';
+    else themeToggle.textContent = '☀';
+
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      body.setAttribute('data-theme', nextTheme);
+      localStorage.setItem('mentor-match-theme', nextTheme);
+      themeToggle.textContent = nextTheme === 'dark' ? '🌙' : '☀';
+    });
+
+    const revealItems = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
+      });
+    }, { threshold: 0.15 });
+    revealItems.forEach((item) => observer.observe(item));
+
+    const statValues = document.querySelectorAll('.stat-value');
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count);
+        const suffix = el.textContent.includes('★') ? '★' : '';
+        const duration = 1200;
+        const start = performance.now();
+        const step = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const value = Math.floor(progress * target);
+          el.textContent = target === 49 ? `${value / 10}`.replace(/\.0$/, '') + '★' : value.toString();
+          if (progress < 1) requestAnimationFrame(step);
+          else el.textContent = target === 49 ? '4.9★' : target.toString();
+        };
+        requestAnimationFrame(step);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: 0.8 });
+    statValues.forEach((item) => countObserver.observe(item));
+
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('[data-nav-link]');
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
+        }
+      });
+    }, { threshold: 0.5 });
+    sections.forEach((section) => sectionObserver.observe(section));
+
+    document.querySelectorAll('.btn, .theme-toggle, .floating-wa').forEach((element) => {
+      element.addEventListener('click', (event) => {
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        const rect = element.getBoundingClientRect();
+        ripple.style.left = `${event.clientX - rect.left}px`;
+        ripple.style.top = `${event.clientY - rect.top}px`;
+        element.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 650);
+      });
+    });
+
+    if (window.matchMedia('(pointer:fine)').matches) {
+      const glow = document.querySelector('.cursor-glow');
+      const dot = document.querySelector('.cursor-dot');
+      window.addEventListener('mousemove', (event) => {
+        glow.style.left = `${event.clientX}px`;
+        glow.style.top = `${event.clientY}px`;
+        dot.style.left = `${event.clientX}px`;
+        dot.style.top = `${event.clientY}px`;
+      });
+      window.addEventListener('mousedown', () => {
+        glow.style.transform = 'translate(-50%, -50%) scale(0.9)';
+      });
+      window.addEventListener('mouseup', () => {
+        glow.style.transform = 'translate(-50%, -50%) scale(1)';
+      });
+    }
+
+    document.body.classList.add('loaded');
+  </script>
+</body>
+</html>
